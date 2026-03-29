@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLEARWAVE — AI Noise Cancellation</title>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="wrap">
+        <header>
+            <div class="logo-group">
+                <div class="logo-icon-box">
+                    <i data-lucide="waves"></i>
+                </div>
+                <div class="logo-text-box">
+                    <h1>CLEAR<span>WAVE</span></h1>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <p id="sub-logo">AI Noise Removal Engine</p>
+                        <span style="background: var(--success); color: #000; font-size: 8px; padding: 2px 6px; border-radius: 4px; font-weight: 800; letter-spacing: 1px;">CORE v2.0 READY</span>
+                    </div>
+                </div>
+            </div>
+            <div class="toggles">
+                <div style="display: flex; flex-direction: column; align-items: flex-end; margin-right: 15px; opacity: 0.6;">
+                    <span style="font-size: 9px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Engine Status</span>
+                    <span style="font-size: 10px; color: var(--success); font-weight: 800;">● SPECTRAL_SYNC ACTIVE</span>
+                </div>
+                <!-- Theme Toggle -->
+                <div class="toggle-pill" id="theme-toggle">
+                    <button class="toggle-btn active" data-theme-val="dark" title="Dark Mode">
+                        <i data-lucide="moon"></i>
+                    </button>
+                    <button class="toggle-btn" data-theme-val="light" title="Light Mode">
+                        <i data-lucide="sun"></i>
+                    </button>
+                </div>
+                <!-- Language Toggle -->
+                <div class="toggle-pill" id="lang-toggle">
+                    <button class="toggle-btn active" data-lang-val="en">EN</button>
+                    <button class="toggle-btn" data-lang-val="ar">AR</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Upload Area -->
+            <section class="card" id="upload-section">
+                <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                    <div class="upload-illus">
+                        <i data-lucide="upload-cloud"></i>
+                    </div>
+                    <div class="upload-title" id="txt-upload-title">Drop your audio or video</div>
+                    <div class="upload-desc" id="txt-upload-desc">Drag & drop or click to browse files</div>
+                    <div class="upload-formats">
+                        <span class="format-tag">MP4</span>
+                        <span class="format-tag">MOV</span>
+                        <span class="format-tag">MKV</span>
+                        <span class="format-tag">MP3</span>
+                        <span class="format-tag">WAV</span>
+                        <span class="format-tag">OGG</span>
+                    </div>
+                    <input type="file" id="file-input" accept="audio/*,video/*">
+                </div>
+            </section>
+
+            <!-- File Info (Hidden by default) -->
+            <section class="card file-card" id="file-info-card">
+                <div class="file-icon">
+                    <i data-lucide="file-audio"></i>
+                </div>
+                <div class="file-info-text">
+                    <h3 id="display-file-name">filename.wav</h3>
+                    <p id="display-file-meta">4.2 MB · audio/wav</p>
+                </div>
+                <button class="btn-remove" id="btn-reset">
+                    <i data-lucide="x"></i>
+                    <span id="txt-remove">Remove</span>
+                </button>
+            </section>
+
+            <!-- Main Workspace (Hidden by default) -->
+            <div id="workspace" style="display:none">
+                <!-- Waveform -->
+                <section class="card">
+                    <div class="waveform-header">
+                        <span id="txt-waveform-orig">Original Audio Signal</span>
+                        <span id="display-duration">0:00</span>
+                    </div>
+                    <div class="waveform-container">
+                        <canvas id="orig-canvas"></canvas>
+                    </div>
+                </section>
+
+                <!-- Processing Controls -->
+                <section class="card">
+                    <div class="presets-wrap">
+                        <h4 class="control-label"><span id="txt-presets-label">Noise Profiles</span></h4>
+                        <div class="presets-grid" id="presets-container">
+                            <button class="preset-chip" data-preset="light" id="txt-p-light">Light Clean</button>
+                            <button class="preset-chip active" data-preset="balanced" id="txt-p-balanced">Balanced</button>
+                            <button class="preset-chip" data-preset="aggressive" id="txt-p-aggressive">Aggressive</button>
+                            <button class="preset-chip" data-preset="voice" id="txt-p-voice">Voice</button>
+                            <button class="preset-chip" data-preset="music" id="txt-p-music">Music</button>
+                            <button class="preset-chip" data-preset="outdoor" id="txt-p-outdoor">Outdoor</button>
+                        </div>
+                    </div>
+
+                    <div class="controls-grid">
+                        <div class="control-item">
+                            <label class="control-label">
+                                <span id="txt-l-threshold">Threshold</span>
+                                <span class="control-val" id="val-threshold">-40 dB</span>
+                            </label>
+                            <input type="range" id="slider-threshold" min="-80" max="-10" value="-40">
+                        </div>
+                        <div class="control-item">
+                            <label class="control-label">
+                                <span id="txt-l-strength">Strength</span>
+                                <span class="control-val" id="val-strength">70%</span>
+                            </label>
+                            <input type="range" id="slider-strength" min="0" max="100" value="70">
+                        </div>
+                        <div class="control-item">
+                            <label class="control-label">
+                                <span id="txt-l-smoothing">Smoothing</span>
+                                <span class="control-val" id="val-smoothing">0.85</span>
+                            </label>
+                            <input type="range" id="slider-smoothing" min="0" max="100" value="85">
+                        </div>
+                    </div>
+
+                    <button class="btn-primary" id="btn-process">
+                        <i data-lucide="zap"></i>
+                        <span id="txt-btn-process">Remove Noise</span>
+                    </button>
+                </section>
+
+                <!-- Progress (Hidden by default) -->
+                <section class="card progress-card" id="progress-card">
+                    <div class="progress-header">
+                        <span id="txt-status">Processing...</span>
+                        <span id="display-pct">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <div class="log-container" id="log-container"></div>
+                </section>
+
+                <!-- Success / Output (Hidden by default) -->
+                <section class="card success-card" id="output-card">
+                    <div class="success-header">
+                        <div class="success-badge">
+                            <i data-lucide="check-circle-2"></i>
+                            <span id="txt-success">Noise Reduced Successfully</span>
+                        </div>
+                        <button class="btn-download" id="btn-download">
+                            <i data-lucide="download"></i>
+                            <span id="txt-download">Download</span>
+                        </button>
+                    </div>
+
+                    <div class="compare-tabs">
+                        <button class="tab" data-mode="orig" id="txt-tab-orig">Original</button>
+                        <button class="tab active" data-mode="clean" id="txt-tab-clean">Cleaned</button>
+                        <button class="tab" data-mode="noise" id="txt-tab-noise" style="color: var(--error);">Removed Noise (Proof)</button>
+                    </div>
+
+                    <div class="audio-player-box">
+                        <audio id="audio-player" controls></audio>
+                    </div>
+
+                    <div class="waveform-header">
+                        <span id="txt-waveform-clean">Cleaned Signal Visualization</span>
+                    </div>
+                    <div class="waveform-container" style="background: transparent;">
+                        <canvas id="clean-canvas"></canvas>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <h4 id="stat-dur">--:--</h4>
+                            <p id="txt-s-dur">Duration</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4 id="stat-reduced">--%</h4>
+                            <p id="txt-s-reduced">Reduction</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4 id="stat-snr">+0 dB</h4>
+                            <p id="txt-s-snr">SNR Gain</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4 id="stat-size">-- MB</h4>
+                            <p id="txt-s-size">Size</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals or error messages could go here -->
+    <div id="error-toast" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background: var(--error); color:white; padding:12px 24px; border-radius:12px; font-weight:700; z-index:9999;"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
